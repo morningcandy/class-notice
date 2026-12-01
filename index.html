@@ -970,18 +970,20 @@ function renderExamSchedule(){
   const WD = ['일','월','화','수','목','금','토'];
   const md = d => `${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일(${WD[new Date(d+'T00:00:00').getDay()]})`;
   // 교시 시간이 모든 날 같으면 맨 위에 한 번만 보여 주고,
-  // 날마다 다른 교시(예: 12/10만 2·3교시 시각이 다름)는 그날 과목 옆에 시각을 함께 적는다.
+  // 하루라도 시각이 다른 교시가 있으면(예: 12/10만 2·3교시 시각이 다름) 맨 위 칩을 빼고
+  // 모든 과목 옆에 그날 시각을 같은 형식으로 적는다.
   const times = [], varies = [];
   exam.days.forEach(d => d.slots.forEach((slot, i) => {
     if(!slot.grades[gi]) return;
     if(!times[i]) times[i] = slot;
     else if(times[i].start !== slot.start || times[i].end !== slot.end) varies[i] = true;
   }));
-  const timeChips = times.map((slot, i) => slot && !varies[i]
+  const inline = varies.some(Boolean);
+  const timeChips = inline ? '' : times.map((slot, i) => slot
     ? `<span><b>${i+1}교시</b>${escapeHtml(slot.start)}~${escapeHtml(slot.end)}</span>` : '').join('');
   const days = exam.days.map(d => {
     const items = d.slots.map((slot, i) => slot.grades[gi]
-      ? `<li><span class="p">${i+1}교시</span><span>${escapeHtml(slot.grades[gi])}${varies[i] ? ` <span class="t">${escapeHtml(slot.start)}~${escapeHtml(slot.end)}</span>` : ''}</span></li>` : '').join('');
+      ? `<li><span class="p">${i+1}교시</span><span>${escapeHtml(slot.grades[gi])}${inline ? ` <span class="t">${escapeHtml(slot.start)}~${escapeHtml(slot.end)}</span>` : ''}</span></li>` : '').join('');
     if(!items) return '';
     const cls = d.date === today ? ' today' : (d.date < today ? ' past' : '');
     const wd = WD[new Date(d.date+'T00:00:00').getDay()];
@@ -989,7 +991,7 @@ function renderExamSchedule(){
   }).join('');
   document.getElementById('examTitle').textContent = `📝 ${exam.title} 시간표`;
   document.getElementById('examIntro').textContent = `${md(exam.start)} ~ ${md(exam.end)} · ${CLASS_GRADE}학년`;
-  holder.innerHTML = `<div class="exam-times">${timeChips}</div><div class="exam-days">${days}</div>`;
+  holder.innerHTML = `${timeChips ? `<div class="exam-times">${timeChips}</div>` : ''}<div class="exam-days">${days}</div>`;
   section.style.display = 'block';
 }
 
