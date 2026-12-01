@@ -409,6 +409,16 @@
   .exam-day.today .exam-date{background:var(--primary);color:#fff;}
   .exam-day.past{opacity:.45;}
 
+  /* 기간 시정표(data.js bellSchedules) — 고사 시간표 아래 */
+  #bellSection .exam-intro{font-size:12px;color:var(--text-sub);margin:-4px 0 10px;}
+  .bell-table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;}
+  .bell-table td{padding:7px 10px;border-top:1px solid var(--border);}
+  .bell-table tr:first-child td{border-top:0;}
+  .bell-table td:first-child{font-weight:700;color:var(--text);width:45%;}
+  .bell-table td:last-child{color:var(--text-sub);font-variant-numeric:tabular-nums;}
+  .bell-table tr.lunch td{background:#fff4e8;}
+  .bell-table tr.event td{background:var(--gray-bg);}
+
   /* 달력 */
   .calendar{
     border:1px solid var(--border);
@@ -673,6 +683,12 @@
     <div id="examSchedule"></div>
   </section>
 
+  <section id="bellSection" style="display:none">
+    <div class="section-title" id="bellTitle">🔔 시정표</div>
+    <div class="exam-intro" id="bellIntro"></div>
+    <table class="bell-table" id="bellTable"></table>
+  </section>
+
   <section id="counselTodaySection" style="display:none">
     <div class="section-title">💬 상담 일정</div>
     <div class="ct-intro">내 번호를 찾아 시간에 맞춰 상담실로 와 주세요. 시간이 어려우면 미리 선생님께 알려 주세요.</div>
@@ -754,7 +770,7 @@
   <footer>매일 자동으로 마감 여부가 갱신됩니다</footer>
 </div>
 
-<script src="data.js?v=20261201-examtime"></script>
+<script src="data.js?v=20261201-bell1217"></script>
 <script src="config.js"></script>
 <script src="notice-logic.js?v=20260916-endsoon1"></script>
 <script src="notice-content.js?v=20260817-tt2"></script>
@@ -992,6 +1008,30 @@ function renderExamSchedule(){
   document.getElementById('examTitle').textContent = `📝 ${exam.title} 시간표`;
   document.getElementById('examIntro').textContent = `${md(exam.start)} ~ ${md(exam.end)} · ${CLASS_GRADE}학년`;
   holder.innerHTML = `${timeChips ? `<div class="exam-times">${timeChips}</div>` : ''}<div class="exam-days">${days}</div>`;
+  section.style.display = 'block';
+}
+
+/* 기간 시정표. data.js의 bellSchedules에서 opensAt~end 사이인 표 하나를 보여 준다. */
+function renderBellSchedule(){
+  const section = document.getElementById('bellSection');
+  const table = document.getElementById('bellTable');
+  if(!section || !table) return;
+  const list = (typeof bellSchedules !== 'undefined' && Array.isArray(bellSchedules)) ? bellSchedules : [];
+  const today = todayStr();
+  const bell = list.find(b => (b.opensAt || b.start) <= today && today <= b.end);
+  if(!bell){
+    table.innerHTML = '';
+    section.style.display = 'none';
+    return;
+  }
+  const WD = ['일','월','화','수','목','금','토'];
+  const md = d => `${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일(${WD[new Date(d+'T00:00:00').getDay()]})`;
+  document.getElementById('bellTitle').textContent = `🔔 ${bell.title}`;
+  document.getElementById('bellIntro').textContent = `${md(bell.start)} ~ ${md(bell.end)}${bell.note ? ' · ' + bell.note : ''}`;
+  table.innerHTML = bell.slots.map(s => {
+    const cls = s.kind === 'lunch' ? ' class="lunch"' : (s.kind === 'event' ? ' class="event"' : '');
+    return `<tr${cls}><td>${escapeHtml(s.label)}</td><td>${escapeHtml(s.start)} ~ ${escapeHtml(s.end)}</td></tr>`;
+  }).join('');
   section.style.display = 'block';
 }
 
@@ -1316,6 +1356,7 @@ async function init(){
   document.getElementById('headerDate').textContent =
     `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 기준 안내`;
   renderCalendar();      // 달력은 정적 data.js라 항상 표시
+  renderBellSchedule();  // 기간 시정표(data.js)
   renderExamSchedule();  // 고사 시간표도 정적 data.js라 네트워크와 무관하게 표시
   renderStudyLinks();    // 학습링크도 정적 data.js
   trackHeaderHeight();   // 고정된 오른쪽 칸이 헤더에 가리지 않도록

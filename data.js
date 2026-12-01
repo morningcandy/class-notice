@@ -138,6 +138,29 @@ const examSchedules = [
   },
 ];
 
+/* 기간 시정표 — 학교가 일정 기간 동안 따로 내려준 시정표.
+   학생 알림장: opensAt(그날 00:00)부터 end까지 오른쪽 패널에 표로 보입니다.
+   개인 알림장: start~end 기간의 평일에는 이 표를 그날 시정표·NOW 카드에 씁니다.
+   kind: homeroom(조회) / period(교시, period=교시 번호) / lunch(점심) / event(그 밖의 시간) */
+const bellSchedules = [
+  {
+    title:'생기부 집중 작성 기간 시정표', start:'2026-12-17', end:'2026-12-29', opensAt:'2026-12-16',
+    note:'나이스 지각 기준 8시 10분',
+    slots:[
+      {label:'조회', start:'08:00', end:'08:10', kind:'homeroom'},
+      {label:'1교시', start:'08:20', end:'09:00', kind:'period', period:1},
+      {label:'2교시', start:'09:10', end:'09:50', kind:'period', period:2},
+      {label:'3교시', start:'10:00', end:'10:40', kind:'period', period:3},
+      {label:'4교시', start:'10:50', end:'11:30', kind:'period', period:4},
+      {label:'5교시', start:'11:40', end:'12:20', kind:'period', period:5},
+      {label:'점심시간', start:'12:20', end:'13:20', kind:'lunch'},
+      {label:'6교시', start:'13:20', end:'14:00', kind:'period', period:6},
+      {label:'7교시', start:'14:10', end:'14:50', kind:'period', period:7},
+      {label:'생기부 작성 및 점검', start:'14:50', end:'16:00', kind:'event'},
+    ],
+  },
+];
+
 /* 생기부 기재 링크 — 예약링크 바로 위에 따로 표시됩니다.
    opensAt('yyyy-MM-ddTHH:mm', 한국시간) 전에는 안 보이고, closesAt(그날까지 포함)이 지나면 사라집니다. */
 const recordLinks = [
