@@ -404,6 +404,7 @@
   .exam-subjects{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;margin:0;padding:0;list-style:none;}
   .exam-subjects li{display:flex;align-items:baseline;gap:8px;font-size:13.5px;font-weight:600;color:var(--text);word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;}
   .exam-subjects .p{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--text-sub);min-width:30px;}
+  .exam-subjects .t{font-size:11px;font-weight:600;color:var(--text-sub);white-space:nowrap;}
   .exam-day.today{border-color:var(--primary);box-shadow:0 0 0 2px rgba(67,97,238,.15);}
   .exam-day.today .exam-date{background:var(--primary);color:#fff;}
   .exam-day.past{opacity:.45;}
@@ -613,6 +614,7 @@
   .exam-date span{font-size:13px;}
   .exam-subjects li{font-size:16.5px;}
   .exam-subjects .p{font-size:13px;min-width:38px;}
+  .exam-subjects .t{font-size:13px;}
   #classTimetable .notice-table{font-size:14.5px;}
   #classTimetable .notice-text{font-size:15px;}
 
@@ -967,16 +969,19 @@ function renderExamSchedule(){
   const gi = CLASS_GRADE - 1;
   const WD = ['일','월','화','수','목','금','토'];
   const md = d => `${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일(${WD[new Date(d+'T00:00:00').getDay()]})`;
-  // 교시 시간은 맨 위에 한 번만 보여 주고, 날짜마다 2학년 과목만 교시와 함께 적는다.
-  const times = [];
+  // 교시 시간이 모든 날 같으면 맨 위에 한 번만 보여 주고,
+  // 날마다 다른 교시(예: 12/10만 2·3교시 시각이 다름)는 그날 과목 옆에 시각을 함께 적는다.
+  const times = [], varies = [];
   exam.days.forEach(d => d.slots.forEach((slot, i) => {
-    if(!times[i] && slot.grades[gi]) times[i] = slot;
+    if(!slot.grades[gi]) return;
+    if(!times[i]) times[i] = slot;
+    else if(times[i].start !== slot.start || times[i].end !== slot.end) varies[i] = true;
   }));
-  const timeChips = times.map((slot, i) => slot
+  const timeChips = times.map((slot, i) => slot && !varies[i]
     ? `<span><b>${i+1}교시</b>${escapeHtml(slot.start)}~${escapeHtml(slot.end)}</span>` : '').join('');
   const days = exam.days.map(d => {
     const items = d.slots.map((slot, i) => slot.grades[gi]
-      ? `<li><span class="p">${i+1}교시</span><span>${escapeHtml(slot.grades[gi])}</span></li>` : '').join('');
+      ? `<li><span class="p">${i+1}교시</span><span>${escapeHtml(slot.grades[gi])}${varies[i] ? ` <span class="t">${escapeHtml(slot.start)}~${escapeHtml(slot.end)}</span>` : ''}</span></li>` : '').join('');
     if(!items) return '';
     const cls = d.date === today ? ' today' : (d.date < today ? ' past' : '');
     const wd = WD[new Date(d.date+'T00:00:00').getDay()];
