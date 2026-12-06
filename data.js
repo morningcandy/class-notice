@@ -166,11 +166,11 @@ const bellSchedules = [
 const recordLinks = [
   {
     name: '자율·진로 활동 기입',
-    desc: '본인이 진행한 자율·진로 활동 적기 (12월 4일까지)',
+    desc: '본인이 진행한 자율·진로 활동 적기·확인하기',
     url: 'https://docs.google.com/spreadsheets/d/1OAmFJy5sYGgDtju3KeJBlw3gKTdTk9L5/edit?usp=sharing',
     emoji: '📝',
     opensAt: '2026-11-27T08:00',
-    closesAt: '2026-12-04',
+    // closesAt 없음 — 마감 뒤에도 계속 열어 볼 수 있게 둔다(2026-12-07 요청)
   },
 ];
 
