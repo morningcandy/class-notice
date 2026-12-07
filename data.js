@@ -172,6 +172,12 @@ const recordLinks = [
     opensAt: '2026-11-27T08:00',
     // closesAt 없음 — 마감 뒤에도 계속 열어 볼 수 있게 둔다(2026-12-07 요청)
   },
+  {
+    name: '역지사지 학급 설문조사',
+    desc: '학급 설문조사 참여하기',
+    url: 'https://isurvey.panel.co.kr/?Alias=4827867765&gubunlink=S010005536_7_3',
+    emoji: '📋',
+  },
 ];
 
 /* 예약링크 — 학습링크 바로 위에 카드로 표시됩니다(상담 예약 등).
