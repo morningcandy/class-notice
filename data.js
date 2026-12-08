@@ -178,6 +178,12 @@ const recordLinks = [
     url: 'https://isurvey.panel.co.kr/?Alias=4827867765&gubunlink=S010005536_7_3',
     emoji: '📋',
   },
+  {
+    name: '학급 엔젤 조사',
+    desc: '학급 엔젤 설문 참여하기 (12/9까지)',
+    url: 'https://forms.gle/4TZH1LcTwK67Xsdf6',
+    emoji: '😇',
+  },
 ];
 
 /* 예약링크 — 학습링크 바로 위에 카드로 표시됩니다(상담 예약 등).
