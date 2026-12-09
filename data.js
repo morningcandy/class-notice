@@ -180,7 +180,7 @@ const recordLinks = [
   },
   {
     name: '학급 엔젤 조사',
-    desc: '학급 엔젤 설문 참여하기 (12/9까지)',
+    desc: '학급 엔젤 설문 참여하기 (12/14까지)',
     url: 'https://forms.gle/4TZH1LcTwK67Xsdf6',
     emoji: '😇',
   },
