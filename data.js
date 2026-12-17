@@ -161,6 +161,19 @@ const bellSchedules = [
   },
 ];
 
+/* 학급 활동 링크 — 생기부 기재 링크보다 위, 링크 묶음 맨 위에 표시됩니다(패들렛 등 학급 활동방).
+   개인 알림장(교사) '관련 앱' 맨 위에도 같은 목록이 나옵니다. 한 곳만 고치면 두 화면에 같이 반영됩니다.
+   형식은 recordLinks와 같고, opensAt('yyyy-MM-ddTHH:mm') 전에는 숨기고 closesAt(그날까지 포함)이 지나면 사라집니다. */
+const activityLinks = [
+  {
+    name: '2학년 3반 활동모임',
+    desc: '진로소모임 조 신청·계획서·결과물 올리기 (12/29까지)',
+    url: 'https://padlet.com/haesunghigh/2026-2-3-s026gnpj2ew8nwy7zitv',
+    emoji: '🧩',
+    closesAt: '2026-12-29',
+  },
+];
+
 /* 생기부 기재 링크 — 예약링크 바로 위에 따로 표시됩니다.
    opensAt('yyyy-MM-ddTHH:mm', 한국시간) 전에는 안 보이고, closesAt(그날까지 포함)이 지나면 사라집니다. */
 const recordLinks = [

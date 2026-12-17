@@ -730,6 +730,12 @@
     </div>
   </section>
 
+  <section id="activitySection" style="display:none">
+    <div class="section-title">📌 학급 활동 링크</div>
+    <div class="section-sub">우리 반 활동방이에요. 신청·계획서·결과물을 여기에 올려요.</div>
+    <div class="link-list" id="activityLinks"></div>
+  </section>
+
   <section id="recordSection" style="display:none">
     <div class="section-title">📝 생기부 기재 링크</div>
     <div class="section-sub">정해진 기간에만 열려요. 기간 안에 꼭 기입하세요.</div>
@@ -770,7 +776,7 @@
   <footer>매일 자동으로 마감 여부가 갱신됩니다</footer>
 </div>
 
-<script src="data.js?v=20261210-angel2"></script>
+<script src="data.js?v=20261217-activity1"></script>
 <script src="config.js"></script>
 <script src="notice-logic.js?v=20260916-endsoon1"></script>
 <script src="notice-content.js?v=20260817-tt2"></script>
@@ -928,6 +934,7 @@ function renderClassTimetable(){
 /* 학사일정 달력 아래 예약링크·학습링크. 목록은 data.js의 bookingLinks·studyLinks에서 읽는다.
    외부 앱이라 새 탭으로 열고, 링크에서 이 사이트를 만지지 못하게 막는다. */
 function renderStudyLinks(){
+  renderTimedLinks('activitySection', 'activityLinks', typeof activityLinks !== 'undefined' ? activityLinks : [], '학급 활동 링크');
   renderRecordLinks();
   renderLinkList('bookingLinks', typeof bookingLinks !== 'undefined' ? bookingLinks : [], '예약링크');
   renderLinkList('studyLinks', typeof studyLinks !== 'undefined' ? studyLinks : [], '학습링크');
@@ -935,9 +942,14 @@ function renderStudyLinks(){
 
 /* 생기부 기재 링크 — data.js의 recordLinks. opensAt(yyyy-MM-ddTHH:mm) 전과 closesAt(그날 포함)이 지나면 숨긴다. */
 function renderRecordLinks(){
-  const section = document.getElementById('recordSection');
+  renderTimedLinks('recordSection', 'recordLinks', typeof recordLinks !== 'undefined' ? recordLinks : [], '생기부 기재 링크');
+}
+
+/* 기간이 있는 링크 묶음(학급 활동 링크·생기부 기재 링크). 보일 링크가 없으면 칸째 숨긴다. */
+function renderTimedLinks(sectionId, holderId, src, label){
+  const section = document.getElementById(sectionId);
   if(!section) return;
-  const list = (typeof recordLinks !== 'undefined' && Array.isArray(recordLinks)) ? recordLinks : [];
+  const list = Array.isArray(src) ? src : [];
   const now = new Date();
   const active = list.filter(link => {
     if(link.opensAt && now < new Date(link.opensAt + ':00+09:00')) return false;
@@ -945,7 +957,7 @@ function renderRecordLinks(){
     return true;
   });
   section.style.display = active.length ? 'block' : 'none';
-  if(active.length) renderLinkList('recordLinks', active, '생기부 기재 링크');
+  if(active.length) renderLinkList(holderId, active, label);
 }
 
 function renderLinkList(holderId, list, label){
