@@ -114,3 +114,12 @@ dialog form { display: grid; gap: 17px; padding: 27px; }
   .student-choices { grid-template-columns: repeat(2, 1fr); }
   .login-card { padding: 31px 25px; }
 }
+
+/* 어휘 연습 사용 현황 */
+.vocab { min-height: 0; }
+.vocab-scroll { overflow-x: auto; }
+.vocab table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.vocab th, .vocab td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.vocab th { color: var(--muted); font-size: 12px; }
+.vocab th:nth-child(-n+2), .vocab td:nth-child(-n+2) { text-align: left; }
+.vocab .unused { color: var(--muted); }

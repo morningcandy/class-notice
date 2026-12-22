@@ -3,7 +3,7 @@
 
   const API_URL = window.CLASS_NOTICE_CONFIG.apiUrl;
   const AUTH_KEY = 'classNotice.adminToken.v1';
-  const state = { token: '', notices: [], students: [], filter: 'all' };
+  const state = { token: '', notices: [], students: [], filter: 'all', vocab: [], vocabSort: 'answered' };
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -77,6 +77,7 @@
       renderStudents();
       renderStudentSetup();
       render();
+      loadVocab();
     } catch (error) {
       state.token = '';
       sessionStorage.removeItem(AUTH_KEY);
@@ -222,6 +223,41 @@
     }
   }
 
+  /* 글맛대첩 어휘 연습(geulmat2) 사용 현황. 공지 관리와 따로 불러와서 실패해도 공지는 그대로 쓴다. */
+  async function loadVocab() {
+    try {
+      state.vocab = (await api('vocabUsage')).usage || [];
+      renderVocab();
+    } catch (error) {
+      $('#vocabSummary').textContent = `사용 현황을 불러오지 못했습니다. ${error.message}`;
+    }
+  }
+
+  function durationLabel(seconds) {
+    const minutes = Math.round(seconds / 60);
+    if (!seconds) return '-';
+    if (minutes < 1) return '1분 미만';
+    return minutes < 60 ? `${minutes}분` : `${Math.floor(minutes / 60)}시간 ${minutes % 60}분`;
+  }
+
+  function renderVocab() {
+    const key = state.vocabSort;
+    const used = state.vocab.filter((item) => item.answered > 0);
+    const total = used.reduce((sum, item) => sum + item.answered, 0);
+    $('#vocabSummary').textContent = used.length
+      ? `${state.vocab.length}명 중 ${used.length}명 사용 · 모두 ${total.toLocaleString()}문제`
+      : '아직 연습한 학생이 없습니다. 학생이 문제를 풀면 여기에 표시됩니다.';
+    const rows = [...state.vocab].sort((a, b) => (key === 'number' ? 0 : b[key] - a[key]) || a.number - b.number);
+    $('#vocabRows').innerHTML = rows.map((item) => {
+      const rank = key !== 'number' && item[key] > 0 ? rows.filter((other) => other[key] > item[key]).length + 1 : '-';
+      const last = item.lastAt.match(/^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+      return `<tr class="${item.answered ? '' : 'unused'}"><td>${rank}</td><td>${esc(item.number)}번 ${esc(item.name)}</td>
+        <td><strong>${item.answered.toLocaleString()}</strong></td><td>${item.week.toLocaleString()}</td>
+        <td>${item.answered ? `${Math.round(item.correct / item.answered * 100)}%` : '-'}</td><td>${durationLabel(item.seconds)}</td>
+        <td>${item.days ? `${item.days}일` : '-'}</td><td>${last ? `${Number(last[1])}/${Number(last[2])} ${last[3]}` : '-'}</td></tr>`;
+    }).join('');
+  }
+
   async function changeStatus(noticeId, status, button) {
     const notice = state.notices.find((item) => String(item.notice_id) === String(noticeId));
     const scheduled = status === '게시됨' && isScheduled(notice);
@@ -273,11 +309,23 @@
     if (button.dataset.action === 'edit') openDialog(notice);
     else changeStatus(notice.notice_id, button.dataset.action, button);
   });
-  $$('.filter').forEach((button) => button.addEventListener('click', () => {
+  $$('.filter[data-status]').forEach((button) => button.addEventListener('click', () => {
     state.filter = button.dataset.status;
-    $$('.filter').forEach((item) => item.classList.toggle('active', item === button));
+    $$('.filter[data-status]').forEach((item) => item.classList.toggle('active', item === button));
     render();
   }));
+
+  $$('.vsort').forEach((button) => button.addEventListener('click', () => {
+    state.vocabSort = button.dataset.key;
+    $$('.vsort').forEach((item) => item.classList.toggle('active', item === button));
+    renderVocab();
+  }));
+  $('#vocabReload').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    setBusy(button, true);
+    await loadVocab();
+    setBusy(button, false);
+  });
 
   ui.plannerLink.href = window.CLASS_NOTICE_CONFIG.plannerUrl;
   const existing = sessionStorage.getItem(AUTH_KEY);
