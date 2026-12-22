@@ -221,6 +221,12 @@ const bookingLinks = [
    name: 카드 제목 / desc: 한 줄 설명 / url: 주소 / emoji: 앞 아이콘(생략 가능) */
 const studyLinks = [
   {
+    name: '글맛대첩 연습 (2학기)',
+    desc: '2학기 어휘 1,200개 연습하기',
+    url: 'https://morningcandy.github.io/class-notice/geulmat2/',
+    emoji: '📝',
+  },
+  {
     name: '글맛대첩 연습',
     desc: '어휘력 연습하기',
     url: 'https://practiceword-2.vercel.app/',
