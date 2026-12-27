@@ -166,6 +166,14 @@ const bellSchedules = [
    형식은 recordLinks와 같고, opensAt('yyyy-MM-ddTHH:mm') 전에는 숨기고 closesAt(그날까지 포함)이 지나면 사라집니다. */
 const activityLinks = [
   {
+    name: '교지 반별 한마디 작성',
+    desc: '올해를 돌아보는 짧은 메시지나 내년 포부 쓰기 (12/28 종례 전까지)',
+    url: 'https://docs.google.com/spreadsheets/d/1u9DXivpQnarH0jdqk60UliYQW1J72YXF8vv6kgWsTtk/edit?usp=sharing',
+    emoji: '✍️',
+    // 마감은 12/28 종례 전. 못 쓴 학생을 위해 교지편집반 작성 기간(12/29)까지는 열어 둔다
+    closesAt: '2026-12-29',
+  },
+  {
     name: '2학년 3반 활동모임',
     desc: '진로소모임 조 신청·계획서·결과물 올리기 (12/29까지)',
     url: 'https://padlet.com/haesunghigh/2026-2-3-s026gnpj2ew8nwy7zitv',
