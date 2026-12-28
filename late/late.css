@@ -65,6 +65,9 @@ input:focus { border-color: var(--primary); }
 .duty { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .duty-num { min-width: 52px; font-size: 20px; font-weight: 900; }
 .duty-state { flex: 1; font-size: 13px; color: var(--text-sub); }
+.duty-state b, .duty-state small { display: block; }
+.duty-state b { color: var(--text); font-size: 13px; }
+.duty-state small { font-size: 12px; }
 .duty.done .duty-num { color: var(--success); }
 .duty.missed { opacity: .6; }
 .duty button { padding: 8px 12px; font-size: 13px; }
@@ -86,3 +89,13 @@ input:focus { border-color: var(--primary); }
 .pill.miss { background: var(--danger-light); color: var(--danger); }
 .duty-list h3 { margin: 14px 0 6px; }
 .duty-list h3:first-child { margin-top: 0; }
+
+/* 좁은 화면에서는 지각 날짜를 번호 아래 한 줄로 내린다. */
+@media (max-width: 520px) {
+  .duty { flex-wrap: wrap; row-gap: 2px; }
+  .duty button { margin-left: auto; white-space: nowrap; }
+  .duty-state { order: 1; flex: 1 0 100%; }
+  .duty-state:empty { display: none; }
+  .duty-state b, .duty-state small { display: inline; }
+  .duty-state small { margin-left: 6px; }
+}

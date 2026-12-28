@@ -45,6 +45,17 @@
     return `${m}월 ${d}일 (${DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
   }
 
+  function shortDate(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return `${m}/${d}(${DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
+  }
+  /* 어느 날 지각 때문인지 + 덧붙일 말 */
+  function reasonHtml(item, note) {
+    const dates = item.lateDates || [];
+    const why = dates.length ? `<b>${esc(dates.map(shortDate).join(', '))} 지각</b>` : '';
+    return `<span class="duty-state">${why}${note ? `<small>${esc(note)}</small>` : ''}</span>`;
+  }
+
   function setStatus(text, isError) {
     ui.status.textContent = text;
     ui.status.classList.toggle('error', !!isError);
@@ -142,7 +153,7 @@
   function plannedHtml(item) {
     return `<div class="duty"><span class="duty-num">${item.number}번</span>
       <span class="pill plan">예정</span>
-      <span class="duty-state">${item.carried ? '지난주 못 해서 먼저' : ''}</span>
+      ${reasonHtml(item, item.carried ? '지난주 못 해서 먼저' : '')}
       ${earlyButton(item)}</div>`;
   }
 
@@ -155,24 +166,24 @@
 
   function earlyHtml(item) {
     return `<div class="duty done"><span class="duty-num">${item.number}번</span>
-      <span class="pill ok">미리 함 ✓</span><span class="duty-state">${esc(dateText(item.date))}</span>
+      <span class="pill ok">미리 함 ✓</span>${reasonHtml(item, `${shortDate(item.date)} 완료`)}
       <button class="undo-btn" type="button" data-duty="${esc(item.id)}" data-done="0">완료 취소</button></div>`;
   }
 
   function dutyHtml(duty) {
     if (duty.status === '완료') {
       return `<div class="duty done"><span class="duty-num">${duty.number}번</span>
-        <span class="pill ok">완료 ✓</span><span class="duty-state"></span>
+        <span class="pill ok">완료 ✓</span>${reasonHtml(duty, '')}
         <button class="undo-btn" type="button" data-duty="${esc(duty.id)}" data-done="0">완료 취소</button></div>`;
     }
     if (duty.status === '미완료') {
       return `<div class="duty missed"><span class="duty-num">${duty.number}번</span>
-        <span class="pill miss">못 함</span><span class="duty-state">다음 주로 넘어감</span></div>`;
+        <span class="pill miss">못 함</span>${reasonHtml(duty, '다음 주로 넘어감')}</div>`;
     }
     const late = duty.date < state.feed.today;
     return `<div class="duty"><span class="duty-num">${duty.number}번</span>
       <span class="pill ${late ? 'miss' : 'duty-on'}">${late ? '아직 안 함' : '당번'}</span>
-      <span class="duty-state">${duty.carried ? '지난주에서 넘어옴' : ''}</span>
+      ${reasonHtml(duty, duty.carried ? '지난주에서 넘어옴' : '')}
       <button class="done-btn" type="button" data-duty="${esc(duty.id)}" data-done="1">완료</button></div>`;
   }
 
