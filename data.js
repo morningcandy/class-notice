@@ -144,7 +144,7 @@ const examSchedules = [
    kind: homeroom(조회) / period(교시, period=교시 번호) / lunch(점심) / event(그 밖의 시간) */
 const bellSchedules = [
   {
-    title:'생기부 집중 작성 기간 시정표', start:'2026-12-17', end:'2026-12-29', opensAt:'2026-12-16',
+    title:'생기부 집중 작성 기간 시정표', start:'2026-12-17', end:'2026-12-28', opensAt:'2026-12-16',
     note:'나이스 지각 기준 8시 10분',
     slots:[
       {label:'조회', start:'08:00', end:'08:10', kind:'homeroom'},
@@ -157,6 +157,23 @@ const bellSchedules = [
       {label:'6교시', start:'13:20', end:'14:00', kind:'period', period:6},
       {label:'7교시', start:'14:10', end:'14:50', kind:'period', period:7},
       {label:'생기부 작성 및 점검', start:'14:50', end:'16:00', kind:'event'},
+    ],
+  },
+  {
+    // 12/29 학생회 선거일 — 35분 수업, 6·7교시 순서 바뀜(7교시가 점심 전)
+    title:'학생회 선거일 시정표', start:'2026-12-29', end:'2026-12-29',
+    note:'나이스 지각 기준 8시 10분 · 6교시와 7교시 바뀜',
+    slots:[
+      {label:'조회', start:'08:00', end:'08:10', kind:'homeroom'},
+      {label:'1교시', start:'08:20', end:'08:55', kind:'period', period:1},
+      {label:'2교시', start:'09:00', end:'09:35', kind:'period', period:2},
+      {label:'3교시', start:'09:40', end:'10:15', kind:'period', period:3},
+      {label:'4교시', start:'10:20', end:'10:55', kind:'period', period:4},
+      {label:'5교시', start:'11:00', end:'11:35', kind:'period', period:5},
+      {label:'7교시', start:'11:40', end:'12:15', kind:'period', period:7},
+      {label:'점심시간', start:'12:15', end:'13:20', kind:'lunch'},
+      {label:'6교시', start:'13:20', end:'14:00', kind:'period', period:6},
+      {label:'학생회 선거', start:'14:10', end:'14:50', kind:'event'},
     ],
   },
 ];

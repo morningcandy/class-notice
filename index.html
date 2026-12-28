@@ -776,7 +776,7 @@
   <footer>매일 자동으로 마감 여부가 갱신됩니다</footer>
 </div>
 
-<script src="data.js?v=20261228-hanmadi"></script>
+<script src="data.js?v=20261228-bell1229"></script>
 <script src="config.js"></script>
 <script src="notice-logic.js?v=20260916-endsoon1"></script>
 <script src="notice-content.js?v=20260817-tt2"></script>
@@ -1039,7 +1039,7 @@ function renderBellSchedule(){
   const WD = ['일','월','화','수','목','금','토'];
   const md = d => `${Number(d.slice(5,7))}월 ${Number(d.slice(8,10))}일(${WD[new Date(d+'T00:00:00').getDay()]})`;
   document.getElementById('bellTitle').textContent = `🔔 ${bell.title}`;
-  document.getElementById('bellIntro').textContent = `${md(bell.start)} ~ ${md(bell.end)}${bell.note ? ' · ' + bell.note : ''}`;
+  document.getElementById('bellIntro').textContent = `${md(bell.start)}${bell.end !== bell.start ? ' ~ ' + md(bell.end) : ''}${bell.note ? ' · ' + bell.note : ''}`;
   table.innerHTML = bell.slots.map(s => {
     const cls = s.kind === 'lunch' ? ' class="lunch"' : (s.kind === 'event' ? ' class="event"' : '');
     return `<tr${cls}><td>${escapeHtml(s.label)}</td><td>${escapeHtml(s.start)} ~ ${escapeHtml(s.end)}</td></tr>`;
