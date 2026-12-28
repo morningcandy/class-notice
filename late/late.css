@@ -69,6 +69,7 @@ input:focus { border-color: var(--primary); }
 .duty.missed { opacity: .6; }
 .duty button { padding: 8px 12px; font-size: 13px; }
 .duty .done-btn { color: #fff; background: var(--success); }
+.duty .done-btn.early { color: var(--success); background: #fff; border: 1px solid var(--success); }
 .duty .undo-btn { color: var(--text-sub); background: #fff; border: 1px solid var(--border); }
 .empty { margin: 0; color: var(--text-sub); font-size: 14px; }
 .queue { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.8; }

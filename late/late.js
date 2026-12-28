@@ -133,6 +133,8 @@
     const parts = [];
     if (upcoming.length) parts.push('<h3>다가오는 목요일</h3>', upcoming.map(card).join(''));
     else parts.push('<p class="empty">예정된 당번이 없어요. 지각자가 없으면 기존 담당이 해요.</p>');
+    const early = feed.early || [];
+    if (early.length) parts.push('<h3>미리 한 친구</h3>', `<div class="duty-week">${early.map(earlyHtml).join('')}</div>`);
     if (past.length) parts.push('<h3>지난 목요일</h3>', past.map(card).join(''));
     ui.dutyList.innerHTML = parts.join('');
   }
@@ -140,7 +142,21 @@
   function plannedHtml(item) {
     return `<div class="duty"><span class="duty-num">${item.number}번</span>
       <span class="pill plan">예정</span>
-      <span class="duty-state">${item.carried ? '지난주 못 해서 먼저' : ''}</span></div>`;
+      <span class="duty-state">${item.carried ? '지난주 못 해서 먼저' : ''}</span>
+      ${earlyButton(item)}</div>`;
+  }
+
+  /* 아직 예정인 친구가 미리 했을 때 누른다. 지난주에서 넘어온 친구는 원래 당번 기록을 완료로 바꾼다. */
+  function earlyButton(item) {
+    if (item.dutyId) return `<button class="done-btn early" type="button" data-duty="${esc(item.dutyId)}" data-done="1">미리 완료</button>`;
+    if (item.lateId) return `<button class="done-btn early" type="button" data-early="${esc(item.lateId)}">미리 완료</button>`;
+    return '';
+  }
+
+  function earlyHtml(item) {
+    return `<div class="duty done"><span class="duty-num">${item.number}번</span>
+      <span class="pill ok">미리 함 ✓</span><span class="duty-state">${esc(dateText(item.date))}</span>
+      <button class="undo-btn" type="button" data-duty="${esc(item.id)}" data-done="0">완료 취소</button></div>`;
   }
 
   function dutyHtml(duty) {
@@ -225,10 +241,11 @@
     flush(jobKey, state.date, number);
   }
 
-  async function markDuty(dutyId, done, button) {
+  async function saveDuty(body, button) {
     button.disabled = true;
+    setStatus('저장 중…');
     try {
-      await post({ action: 'setDuty', dutyId, done });
+      await post(body);
       await refresh();
     } catch (error) {
       button.disabled = false;
@@ -268,8 +285,10 @@
     if (button) toggleLate(Number(button.dataset.number));
   });
   ui.dutyList.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-duty]');
-    if (button) markDuty(button.dataset.duty, button.dataset.done === '1', button);
+    const button = event.target.closest('[data-duty], [data-early]');
+    if (!button) return;
+    const { duty, early, done } = button.dataset;
+    saveDuty(early ? { action: 'setEarlyDuty', lateId: early } : { action: 'setDuty', dutyId: duty, done: done === '1' }, button);
   });
   const go = (date) => refresh(date).catch((error) => setStatus(error.message, true));
   ui.prevDay.addEventListener('click', () => go(shiftDate(state.date, -1)));
